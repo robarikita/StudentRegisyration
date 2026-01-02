@@ -9,25 +9,40 @@ import java.util.List;
 public class StudentDAO {
 
     // Add a new student
-    public boolean addStudent(Student student) {
-        String sql = "INSERT INTO students (name, email, year) VALUES (?, ?, ?)";
+public boolean addStudent(Student student) {
+    String sql = "INSERT INTO students (name, email, year) VALUES (?, ?, ?)";
+    Connection conn = null;
+    PreparedStatement pstmt = null;
 
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, student.getName());
-            pstmt.setString(2, student.getEmail());
-            pstmt.setInt(3, student.getYear());
-
-            int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;
-
-        } catch (SQLException e) {
-            System.err.println("Error adding student: " + e.getMessage());
+    try {
+        conn = DatabaseConnection.getConnection();
+        if (conn == null) {
+            System.err.println("Database connection failed!");
             return false;
         }
-    }
 
+        pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, student.getName());
+        pstmt.setString(2, student.getEmail());
+        pstmt.setInt(3, student.getYear());
+
+        int rowsAffected = pstmt.executeUpdate();
+        return rowsAffected > 0;
+
+    } catch (SQLException e) {
+        System.err.println("Error adding student: " + e.getMessage());
+        e.printStackTrace(); // Add this to see detailed error
+        return false;
+    } finally {
+        // Close resources in finally block
+        try {
+            if (pstmt != null) pstmt.close();
+            if (conn != null) conn.close(); // Close connection after use
+        } catch (SQLException e) {
+            System.err.println("Error closing resources: " + e.getMessage());
+        }
+    }
+}
     // Get all students
     public List<Student> getAllStudents() {
         List<Student> students = new ArrayList<>();
